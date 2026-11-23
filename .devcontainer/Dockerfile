@@ -1,6 +1,6 @@
 FROM php:8.3-apache
 
-RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev \
+RUN apt-get update && apt-get install -y --no-install-recommends libicu-dev git \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-install mysqli pdo_mysql intl \
     && a2enmod rewrite
