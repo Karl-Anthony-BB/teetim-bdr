@@ -5,15 +5,14 @@
  * @var string $langue Code de langue en 2 lettres. 
  */
 
+// Inclure la partie de haut de la page.
+include('parties-communes/entete.php');
+
 // Librairie du catalogue de produits. 
-include('lib/sql.lib.php');
 include('lib/catalogue.lib.php');
 
 // Définir la variable $page pour indiquer la page affichée.
 $page = 'teeshirts';
-
-// Inclure la partie de haut de la page.
-include('parties-communes/entete.php');
 
 /******* GESTION DU TRI ************/
 $tri = $_GET['tri'] ?? 'aleatoire';
@@ -79,6 +78,7 @@ $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
 				<span class="prix">
 					<?= $formatteurMontants->formatCurrency($prd->prix, 'CAD'); ?>
 				</span>
+				<a href="panier-gestion.php?action=ajouter&pid=<?= $prd->id ?>"><button>Ajouter cet article</button></a>
 			</div>
 		<?php endforeach; ?>
 	</article>

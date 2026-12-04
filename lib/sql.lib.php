@@ -51,7 +51,7 @@ function creer($cnx, $req, $param=[]) {
  * @param string $req Chaîne contenant une commande SQL de type SELECT.
  * @param array $param Tableau contenant les valeurs de remplacement dans la requête SQL.
  *                      Par défaut ce tableau est vide.
- * @return array Un tableau contenant le jeu d'enregistrements correspondant à la requête 
+ * @return object[] Un tableau contenant le jeu d'enregistrements correspondant à la requête 
  *                  de lecture de données SELECT. Si la requête échoue, un tableau vide est retourné.
  */
 function lire($cnx, $req, $param=[]) {

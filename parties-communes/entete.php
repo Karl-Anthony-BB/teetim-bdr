@@ -5,16 +5,13 @@
  *****************************************/
 include('lib/i18n.lib.php');
 include('lib/sql.lib.php');
+include('lib/panier.lib.php');
 
 /*****************************************
  * Gestion du Panier
  *****************************************/
-// Génère un numero aleatoire
-$numeroPanier = uniqid("teetim", true);
-// Sauvegarder en cookie
-setcookie("teetim-panier", $numeroPanier, time() + 365*24*3600); // Expire dans un an exactement
-// Et sur la BD (Insérer dans un enregistrement
-creer($cnx, "INSERT INTO panier VALUES(NULL, ?, NOW())", [$numeroPanier]); // numeroPanier rempli le ? sinon risque d'injection sql
+$cnx = connexion();
+$idPanier = validerPanierSession($cnx);
 
 $languesDispo = obtenirLanguesDisponibles();
 $langue = determinerLangue($languesDispo);
