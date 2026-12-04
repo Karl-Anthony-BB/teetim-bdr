@@ -1,10 +1,12 @@
 <?php
 
-/**
- * @var string $langue
+/** 
+ * @var stdClass $_ Raccourci pour la section texte de cette page. 
+ * @var string $langue Code de langue en 2 lettres. 
  */
 
-// Librairie du catalogue de produits
+// Librairie du catalogue de produits. 
+include('lib/sql.lib.php');
 include('lib/catalogue.lib.php');
 
 // Définir la variable $page pour indiquer la page affichée.
@@ -13,14 +15,17 @@ $page = 'teeshirts';
 // Inclure la partie de haut de la page.
 include('parties-communes/entete.php');
 
-[$themes, $produits] = obtenirCatalogue($page, $langue);
+/******* GESTION DU TRI ************/
+$tri = $_GET['tri'] ?? 'aleatoire';
+// Remarquez l'utilisation de l'opérateur de COALESCENCE DES VALEURS NULLES (??)
+$filtre = $_GET['filtre'] ?? 'tous';
 
-// Trier les produits aléatoirement
-shuffle($produits);
+$cnx = connexion();
+$themes = obtenirThemes($cnx);
+$produits = obtenirProduits($cnx, $filtre, $tri);
 
 // Formatteur des montants d'argent
 $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
-/** @var stdClass $_ : raccourci pour la section texte de cette page. */
 ?>
 <main class="page-produits page-teeshirts">
 	<article class="amorce">
@@ -30,35 +35,50 @@ $formatteurMontants = new NumberFormatter($langue, NumberFormatter::CURRENCY);
 				<label for="filtre">Filtrer par thème : </label>
 				<select name="filtre" id="filtre">
 					<option value="tous">Tous les produits</option>
-					<!-- Gabarit pour le choix d'un thème -->
-					<?php foreach ($themes as $codeTheme => $nomTheme) : ?>
-						<option value="<?= $codeTheme; ?>"><?= $nomTheme; ?></option>
-					<?php endforeach ?>
+					<?php foreach ($themes as $unTheme) : ?>
+						<option 
+							<?= ($unTheme->id == $filtre) ? " selected " : ""; ?> 
+							value="<?= $unTheme->id; ?>"
+						>
+							<?= $unTheme->nom; ?>
+						</option>
+					<?php endforeach; ?>
+
 				</select>
 			</div>
 			<div class="tri">
 				<label for="tri">Trier par : </label>
 				<select name="tri" id="tri">
-					<option value="aleatoire">Aléatoire</option>
-					<option value="ventesDesc">Meilleur vendeur</option>
-					<option value="prixAsc">Prix / ascendant</option>
-					<option value="prixDesc">Prix / descendant</option>
-					<option value="nomAsc">Alpha / ascendant</option>
-					<option value="nomDesc" selected>Alpha / descendant</option>
-					<option value="dacDesc">Nouveauté</option>
+					<option <?= ($tri == 'RAND()') ? ' selected ' : ''; ?> value="RAND()">Aléatoire</option>
+					<option <?= ($tri == 'ventes DESC') ? ' selected ' : ''; ?> value="ventes DESC">Meilleur vendeur</option>
+					<option <?= ($tri == 'prix ASC') ? ' selected ' : ''; ?> value="prix ASC">Prix / ascendant</option>
+					<option <?= ($tri == 'prix DESC') ? ' selected ' : ''; ?> value="prix DESC">Prix / descendant</option>
+					<option <?= ($tri == 'nom ASC') ? ' selected ' : ''; ?> value="nom ASC">Alpha / ascendant</option>
+					<option <?= ($tri == 'nom DESC') ? ' selected ' : ''; ?> value="nom DESC">Alpha / descendant</option>
+					<option <?= ($tri == 'dac DESC') ? ' selected ' : ''; ?> value="dac DESC">Nouveauté</option> 
 				</select>
 			</div>
 		</form>
 	</article>
 	<article class="principal">
 		<!-- Gabarit -->
-		<?php foreach ($produits as $prd) : ?>
+		<?php 
+			foreach ($produits as $prd) : 
+				$image = ($prd->fichier_image!="") ? $prd->fichier_image : "blanc.png";
+				if(!file_exists("images/produits/teeshirts/$image")) {
+					$image = "noir.png";
+				}
+		?>
 			<div class="produit">
 				<span class="image">
-					<img src="images/produits/teeshirts/<?= $prd->id; ?>.webp" alt="<?= $prd->nom->$langue; ?>">
+					<img
+						src="images/produits/teeshirts/<?= $image; ?>"
+						alt="<?= $prd->nom; ?>">
 				</span>
-				<span class="nom"><?= $prd->nom->$langue; ?></span>
-				<span class="prix"><?= $formatteurMontants->formatCurrency($prd->prix, 'CAD'); ?></span>
+				<span class="nom"><?= $prd->nom; ?></span>
+				<span class="prix">
+					<?= $formatteurMontants->formatCurrency($prd->prix, 'CAD'); ?>
+				</span>
 			</div>
 		<?php endforeach; ?>
 	</article>

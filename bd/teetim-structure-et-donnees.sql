@@ -370,7 +370,6 @@ ALTER TABLE theme
 --
 -- Contraintes pour la table panier_article
 --
--- Relations entre panier et panier_article, ainsi que produit et panier_article.
 ALTER TABLE panier_article
   ADD CONSTRAINT panier_article_ibfk_1 FOREIGN KEY (prd_id) REFERENCES produit (id),
   ADD CONSTRAINT panier_article_ibfk_2 FOREIGN KEY (pan_id) REFERENCES panier (id);
